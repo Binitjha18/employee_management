@@ -1,108 +1,228 @@
 # Employee Management System
 
-A backend REST API application built using Django, Django REST Framework, and PostgreSQL. This project demonstrates CRUD operations, Django ORM, JWT authentication, and role-based authorization.
+A RESTful Employee Management System built using Python, Django REST Framework and PostgreSQL. It provides JWT authentication, role-based access control (RBAC), and CRUD operations for managing departments and employees.
 
-## Technology Stack
+## Tech Stack
 
-- **Language:** Python
-- **Backend Framework:** Django
-- **API Framework:** Django REST Framework
-- **Database:** PostgreSQL
-- **Authentication:** JWT (JSON Web Token)
-- **ORM:** Django ORM
-- **API Testing:** Postman
+- Python
+- Django
+- Django REST Framework
+- PostgreSQL
+- Django ORM
+- JWT Authentication (Simple JWT)
+- Docker & Docker Compose
 
-## 1. Planned Database Models (2)
+## Features
 
-### 1. Department
-Stores department information.
+- User Registration and Login
+- JWT Access and Refresh Token Authentication
+- User Profile API
+- Department CRUD Operations
+- Employee CRUD Operations
+- Role-Based Access Control (RBAC)
+- Admin: Full CRUD permissions
+- Normal User: Read-only permissions
+- PostgreSQL Database Integration
+- Dockerized Application Setup
 
-**Fields:**
-- `id` – Primary Key
-- `name` – Department name
-- `description` – Department description
+## Project Structure
 
-### 2. Employee
-Stores employee information.
+```text
+employee_management/
+│
+├── config/
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+│
+├── employees/
+│   ├── migrations/
+│   ├── models.py
+│   ├── serializers.py
+│   ├── views.py
+│   ├── urls.py
+│   └── admin.py
+│
+├── Dockerfile
+├── docker-compose.yml
+├── .dockerignore
+├── .env
+├── requirements.txt
+├── manage.py
+└── README.md
+```
 
-**Fields:**
-- `id` – Primary Key
-- `name` – Employee name
-- `email` – Employee email
-- `phone` – Contact number
-- `salary` – Employee salary
-- `department` – ForeignKey relationship with Department
+## Installation and Setup
 
-**Note:** Django's built-in User model will be used for user authentication.
+### Prerequisites
 
-## 2. Planned REST APIs (14)
+Make sure the following tools are installed:
 
-### Authentication APIs (4)
+- Git
+- Docker
+- Docker Compose
+
+### Step 1: Clone the Repository
+
+```bash
+git https://github.com/Binitjha18/employee_management
+```
+
+Navigate to the project directory:
+
+```bash
+cd employee_management
+```
+
+### Step 2: Configure Environment Variables
+
+Create a `.env` file in the project root directory:
+
+```env
+SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+DB_NAME=employee_db
+DB_USER=employee_user
+DB_PASSWORD=your-database-password
+DB_HOST=db
+DB_PORT=5432
+```
+
+Use your own secret key and database password.
+
+### Step 3: Build and Run the Application
+
+Execute:
+
+```bash
+docker compose up --build -d
+```
+
+This command automatically:
+
+- Builds the Django application image.
+- Starts the PostgreSQL database.
+- Creates the required Docker network and database volume.
+- Waits for PostgreSQL to become healthy.
+- Applies Django database migrations.
+- Starts the Django application.
+
+### Step 4: Create Admin User
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+Follow the instructions to create your admin username, email and password.
+
+### Step 5: Access the Application
+
+| Service | URL |
+|---|---|
+| Django Application | http://localhost:8000/ |
+| Django Admin Panel | http://localhost:8000/admin/ |
+
+## API Endpoints
+
+Base URL:
+
+```text
+http://localhost:8000
+```
+
+### Authentication APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | `/api/auth/register/` | Register user |
-| POST | `/api/auth/login/` | User login |
-| POST | `/api/auth/token/refresh/` | Refresh JWT token |
+| POST | `/api/auth/register/` | Register a new user |
+| POST | `/api/auth/login/` | User login and JWT tokens |
+| POST | `/api/auth/refresh/` | Refresh access token |
 | GET | `/api/auth/profile/` | Get user profile |
 
-### Department APIs (5)
+### Department APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/api/departments/` | List departments |
 | POST | `/api/departments/` | Create department |
-| GET | `/api/departments/` | Get all departments |
-| GET | `/api/departments/{id}/` | Get department details |
+| GET | `/api/departments/{id}/` | Retrieve department |
 | PUT | `/api/departments/{id}/` | Update department |
+| PATCH | `/api/departments/{id}/` | Partially update department |
 | DELETE | `/api/departments/{id}/` | Delete department |
 
-### Employee APIs (5)
+### Employee APIs
 
 | Method | Endpoint | Description |
 |---|---|---|
+| GET | `/api/employees/` | List employees |
 | POST | `/api/employees/` | Create employee |
-| GET | `/api/employees/` | Get all employees |
-| GET | `/api/employees/{id}/` | Get employee details |
+| GET | `/api/employees/{id}/` | Retrieve employee |
 | PUT | `/api/employees/{id}/` | Update employee |
+| PATCH | `/api/employees/{id}/` | Partially update employee |
 | DELETE | `/api/employees/{id}/` | Delete employee |
 
-## 3. Key Features
+## Authentication
 
-- RESTful API development using Django REST Framework.
-- PostgreSQL database integration.
-- JWT-based authentication.
-- Role-based authorization (Admin and Normal User).
-- Django ORM for all database operations.
-- One-to-Many relationship using ForeignKey.
-- CRUD operations for Employees and Departments.
-- API testing using Postman.
+The application uses JWT authentication.
 
-## 4. Database Operations
+For protected APIs, include the access token in the request header:
 
-All database operations will be performed using **Django ORM** instead of writing manual SQL queries.
+```text
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
 
-ORM concepts include:
-- Create, Retrieve, Update, Delete.
-- Filter and exclude.
-- QuerySets.
-- ForeignKey relationships.
-- `select_related()` and `prefetch_related()`.
-- Aggregate and annotate.
+## Role-Based Access Control (RBAC)
 
-## 5. Project Objective
+| User Role | Permissions |
+|---|---|
+| Admin | Full CRUD access |
+| Normal User | Read-only access |
 
-To develop a small backend application demonstrating Django fundamentals, database management, ORM operations, CRUD functionality, authentication, authorization, and REST API development.
+Admin permissions are controlled using Django's `is_staff` property.
 
-## 6. Project Development Plan
+## Useful Docker Commands
 
-1. Django project setup.
-2. PostgreSQL database configuration.
-3. Model creation and database migrations.
-4. Serializers and CRUD API development.
-5. JWT authentication implementation.
-6. Role-based authorization and permissions.
-7. API testing using Postman.
+Check running containers:
 
----
+```bash
+docker compose ps
+```
 
-**Project Status:** In Development
+View application logs:
+
+```bash
+docker compose logs -f web
+```
+
+View database logs:
+
+```bash
+docker compose logs -f db
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+Start the application again:
+
+```bash
+docker compose up -d
+```
+
+## Database Persistence
+
+PostgreSQL data is stored in a Docker named volume.
+
+Stopping containers with `docker compose down` does not delete the database data.
+
+**Note:** Avoid `docker compose down -v` unless you intentionally want to delete the database volume and its data.
+
+## Author
+
+**Binit Kumar Jha**
